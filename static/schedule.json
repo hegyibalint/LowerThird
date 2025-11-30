@@ -1,0 +1,92 @@
+[
+    {
+        "name": "Saturday 6 December",
+        "items": [
+            {
+                "startTime": "11:00",
+                "endTime": "12:00",
+                "title": "Demoshow"
+            },
+            {
+                "startTime": "13:00",
+                "endTime": "14:00",
+                "title": "Opening Ceremony"
+            },
+            {
+                "startTime": "14:00",
+                "endTime": "15:00",
+                "title": "tixl Workshop"
+            },
+            {
+                "startTime": "16:00",
+                "endTime": "17:00",
+                "title": "Lightning Talks"
+            },
+            {
+                "startTime": "18:00",
+                "endTime": "19:00",
+                "title": "Shader Royale"
+            },
+            {
+                "startTime": "21:00",
+                "endTime": "22:00",
+                "title": "Music Jam"
+            }
+        ]
+    },
+    {
+        "name": "Sunday 7 December",
+        "items": [
+            {
+                "startTime": "10:00",
+                "endTime": "11:00",
+                "title": "Pancake Breakfast"
+            },
+            {
+                "startTime": "11:00",
+                "endTime": "12:00",
+                "title": "Demoshow"
+            },
+            {
+                "startTime": "15:00",
+                "endTime": "16:00",
+                "title": "Graphics"
+            },
+            {
+                "startTime": "16:00",
+                "endTime": "17:00",
+                "title": "Music"
+            },
+            {
+                "startTime": "17:00",
+                "endTime": "18:00",
+                "title": "Wild Showcase"
+            },
+            {
+                "startTime": "18:00",
+                "endTime": "19:00",
+                "title": "AI Showcase"
+            },
+            {
+                "startTime": "19:00",
+                "endTime": "20:00",
+                "title": "Size Coding Showcase"
+            },
+            {
+                "startTime": "21:00",
+                "endTime": "22:00",
+                "title": "Demo Compo"
+            },
+            {
+                "startTime": "22:00",
+                "endTime": "23:00",
+                "title": "WAKE"
+            },
+            {
+                "startTime": "23:00",
+                "endTime": "00:00",
+                "title": "Price ceremony"
+            }
+        ]
+    }
+]

@@ -1,0 +1,8 @@
+{
+	"/": [
+		"src/routes/+page.ts"
+	],
+	"/obs": [
+		"src/routes/obs/+page.ts"
+	]
+}
