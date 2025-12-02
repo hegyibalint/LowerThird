@@ -20,9 +20,14 @@
 		margin-bottom: 40px;
 
 		.day-header {
+			position: sticky;
+			top: 0;
+			background-color: #1a1a1a;
+			z-index: 10;
 			font-size: 28px;
 			font-weight: bold;
 			margin-bottom: 20px;
+			padding-top: 12px;
 			padding-bottom: 12px;
 			border-bottom: 2px solid #444;
 			color: #4a9eff;

@@ -5,7 +5,17 @@
             {
                 "startTime": "11:00",
                 "endTime": "12:00",
-                "title": "Demoshow"
+                "title": "Demoshow",
+                "speakers": [
+                    "John Doe",
+                    "Jane Doe",
+                    "Johnny Doe",
+                    "Janet Doe",
+                    "Jonathan Doe",
+                    "Joan Doe",
+                    "Jack Doe",
+                    "Jill Doe"
+                ]
             },
             {
                 "startTime": "13:00",

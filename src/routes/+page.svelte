@@ -1,20 +1,52 @@
 <script lang="ts">
-	import EventScheduler from '$lib/components/EventScheduler.svelte';
+	import { onMount } from 'svelte';
+	import type { Schedule } from '$lib/types/schedule';
+	import ScheduleDay from '$lib/components/ScheduleDay.svelte';
+	import { websocketService } from '$lib/services/websocket';
+
+	let schedule: Schedule | null = null;
+	let error: string | null = null;
+
+	onMount(async () => {
+		try {
+			const response = await fetch('/schedule.json');
+			if (!response.ok) {
+				throw new Error(`Failed to load: ${response.statusText}`);
+			}
+
+			schedule = await response.json();
+			websocketService.connect();
+		} catch (err) {
+			console.error('[EventScheduler] Error:', err);
+			error = 'Failed to load schedule. Please refresh.';
+		}
+	});
 </script>
 
-<EventScheduler />
+{#if error}
+	<div class="error">{error}</div>
+{:else if schedule}
+	{#each schedule as group (group.name)}
+		<ScheduleDay {group} />
+	{/each}
+{:else}
+	<div class="loading">Loading schedule...</div>
+{/if}
 
 <style lang="scss">
-	:global(body) {
-		margin: 0;
+	.error {
 		padding: 20px;
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-			sans-serif;
-		background: #1e1e1e;
-		color: #fff;
+		background: var(--color-brand-coral);
+		color: var(--color-text-primary);
+		border-radius: 8px;
+		text-align: center;
+		font-size: 16px;
+		font-weight: 500;
 	}
 
-	:global(*) {
-		box-sizing: border-box;
+	.loading {
+		padding: 20px;
+		text-align: center;
+		color: #aaa;
 	}
 </style>

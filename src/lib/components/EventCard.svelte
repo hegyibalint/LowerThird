@@ -10,6 +10,7 @@
 
 	let intervalId: number | null = null;
 	let activeMode: 'next' | 'now' | null = null;
+	let adHocSpeaker: string = '';
 
 	$: eventId = `${dayName}-${eventData.startTime}`.replace(/\s+/g, '-').toLowerCase();
 	$: isActive = activeMode !== null;
@@ -30,7 +31,7 @@
 	}
 
 	function handleNextCueClick() {
-		showMessage('Next Up', 5);
+		showNextMessage(5);
 	}
 
 	function handleNowClick() {
@@ -42,7 +43,7 @@
 	}
 
 	function handleNowCueClick() {
-		showMessage('Now', 5);
+		showNowMessage(5);
 	}
 
 	function activate(mode: 'next' | 'now') {
@@ -52,7 +53,7 @@
 		if (mode === 'now') {
 			startNowInterval();
 		} else if (mode === 'next') {
-			showMessage('Next Up', 999999);
+			showNextMessage(999999);
 		}
 	}
 
@@ -64,9 +65,9 @@
 	}
 
 	function startNowInterval() {
-		showMessage('Now', 600);
+		showNowMessage(600);
 		intervalId = window.setInterval(() => {
-			showMessage('Now', 600);
+			showNowMessage(600);
 		}, 10 * 60 * 1000);
 	}
 
@@ -77,12 +78,22 @@
 		}
 	}
 
-	function showMessage(prefix: 'Next Up' | 'Now', timeout: number) {
+	function showNextMessage(timeout: number) {
 		const message: LowerThirdMessage = {
 			action: 'show',
-			firstLine: `${prefix}: ${eventData.title}`,
-			secondLine: eventData.speakers?.join(', '),
-			timeout
+			firstLine: `Next Up: ${eventData.title}`,
+			timeout,
+			speed: 'slow'
+		};
+		websocketService.send(message);
+	}
+
+	function showNowMessage(timeout: number) {
+		const message: LowerThirdMessage = {
+			action: 'show',
+			firstLine: `Now: ${eventData.title}`,
+			timeout,
+			speed: 'fast'
 		};
 		websocketService.send(message);
 	}
@@ -94,6 +105,30 @@
 		websocketService.send(message);
 	}
 
+	function handleSpeakerClick(speaker: string) {
+		const message: LowerThirdMessage = {
+			action: 'show',
+			firstLine: eventData.title,
+			secondLine: speaker,
+			timeout: 5,
+			speed: 'slow'
+		};
+		websocketService.send(message);
+	}
+
+	function handleAdHocCueClick() {
+		if (adHocSpeaker.trim()) {
+			const message: LowerThirdMessage = {
+				action: 'show',
+				firstLine: eventData.title,
+				secondLine: adHocSpeaker.trim(),
+				timeout: 5,
+				speed: 'slow'
+			};
+			websocketService.send(message);
+		}
+	}
+
 	onDestroy(() => {
 		clearInterval();
 	});
@@ -103,9 +138,6 @@
 	<div class="event-title">
 		<span>{eventData.startTime} - {eventData.endTime} / {eventData.title}</span>
 	</div>
-	{#if eventData.speakers}
-		<div class="event-speakers">{eventData.speakers.join(', ')}</div>
-	{/if}
 
 	<div class="event-controls">
 		<button
@@ -127,6 +159,28 @@
 		<button class="event-button next-cue-btn" on:click={handleNextCueClick}> Next Cue </button>
 
 		<button class="event-button now-cue-btn" on:click={handleNowCueClick}> Now Cue </button>
+	</div>
+
+	{#if eventData.speakers && eventData.speakers.length > 0}
+		<div class="separator"></div>
+		<div class="speaker-buttons">
+			{#each eventData.speakers as speaker, index}
+				<button class="event-button speaker-btn" on:click={() => handleSpeakerClick(speaker)}>
+					{index + 1}: {speaker}
+				</button>
+			{/each}
+		</div>
+	{/if}
+
+	<div class="separator"></div>
+	<div class="adhoc-speaker">
+		<input
+			type="text"
+			class="adhoc-input"
+			bind:value={adHocSpeaker}
+			placeholder="Ad-hoc speaker name..."
+		/>
+		<button class="event-button adhoc-cue-btn" on:click={handleAdHocCueClick}>Cue</button>
 	</div>
 </div>
 
@@ -159,17 +213,50 @@
 			color: #fff;
 		}
 
-		.event-speakers {
-			font-size: 14px;
-			color: #aaa;
-			margin-bottom: 16px;
-			font-style: italic;
-		}
-
 		.event-controls {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			gap: 8px;
+		}
+
+		.separator {
+			height: 1px;
+			background: linear-gradient(to right, transparent, #555, transparent);
+			margin: 12px 0;
+		}
+
+		.speaker-buttons {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.adhoc-speaker {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+		}
+
+		.adhoc-input {
+			flex: 1;
+			padding: 10px 16px;
+			border: 2px solid #555;
+			border-radius: 6px;
+			background: #3a3a3a;
+			color: #fff;
+			font-size: 13px;
+			font-weight: 500;
+			transition: all 0.2s;
+
+			&::placeholder {
+				color: #888;
+			}
+
+			&:focus {
+				outline: none;
+				border-color: #888;
+				background: #4a4a4a;
+			}
 		}
 	}
 
@@ -244,6 +331,24 @@
 
 			&:hover {
 				border-color: #f26278;
+			}
+		}
+
+		&.speaker-btn {
+			border-color: #666;
+			text-align: left;
+
+			&:hover {
+				border-color: #888;
+			}
+		}
+
+		&.adhoc-cue-btn {
+			border-color: #888;
+			min-width: 80px;
+
+			&:hover {
+				border-color: #aaa;
 			}
 		}
 	}
